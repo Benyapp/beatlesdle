@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beatlesdle</title>
+<meta name="claude:search" content="Juego diario de adivinanzas sobre los Beatles, al estilo Wordle, Loldle o Pokedle. Se adivina la canción del día, el concierto del día y la canción solista del día de John, Paul, George o Ringo con pistas de colores por álbum, año, voz y compositor, y se resuelve una escalera de palabras que lleva de una palabra cualquiera al nombre de un Beatle o de una canción. Fondo amarillo submarino con tipografía sesentera y un paso de cebra ilustrado.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap head">
+    <div>
+      <h1>Beatlesdle</h1>
+      <p class="sub">Juegos diarios para fans de los Fab Four.</p>
+    </div>
+    <svg class="road" viewBox="0 0 420 120" role="img" aria-label="Cuatro músicos cruzando un paso de cebra">
+      <rect x="0" y="92" width="420" height="28" fill="var(--road)"/>
+      <g fill="var(--stripe)">
+        <rect x="20" y="96" width="34" height="20"/><rect x="74" y="96" width="34" height="20"/><rect x="128" y="96" width="34" height="20"/><rect x="182" y="96" width="34" height="20"/><rect x="236" y="96" width="34" height="20"/><rect x="290" y="96" width="34" height="20"/><rect x="344" y="96" width="34" height="20"/>
+      </g>
+      <g class="walk">
+        <g transform="translate(60 0)"><rect x="-11" y="40" width="22" height="34" rx="6" fill="#f4f1ea"/><path d="M-9 74 L-14 100 M9 74 L16 98" stroke="#f4f1ea" stroke-width="7" stroke-linecap="round"/><circle cy="27" r="12" fill="#f0c9a0"/><path d="M-13 28 Q-14 11 0 12 Q14 11 13 28 L9 22 Q0 18 -9 22 Z" fill="#6b4a2b"/></g>
+        <g transform="translate(150 0)"><rect x="-11" y="40" width="22" height="34" rx="6" fill="#1b1b1b"/><path d="M-9 74 L-14 100 M9 74 L16 98" stroke="#1b1b1b" stroke-width="7" stroke-linecap="round"/><circle cy="27" r="12" fill="#f0c9a0"/><path d="M-13 28 Q-14 11 0 12 Q14 11 13 28 L9 22 Q0 18 -9 22 Z" fill="#3a2a1e"/></g>
+        <g transform="translate(240 0)"><rect x="-11" y="40" width="22" height="34" rx="6" fill="#4a5a7a"/><path d="M-9 74 L-14 100 M9 74 L16 98" stroke="#4a5a7a" stroke-width="7" stroke-linecap="round"/><circle cy="27" r="12" fill="#f0c9a0"/><path d="M-13 28 Q-14 11 0 12 Q14 11 13 28 L9 22 Q0 18 -9 22 Z" fill="#2b1d14"/></g>
+        <g transform="translate(330 0)"><rect x="-11" y="40" width="22" height="34" rx="6" fill="#7a5a3a"/><path d="M-9 74 L-14 100 M9 74 L16 98" stroke="#7a5a3a" stroke-width="7" stroke-linecap="round"/><circle cy="27" r="12" fill="#f0c9a0"/><path d="M-13 28 Q-14 11 0 12 Q14 11 13 28 L9 22 Q0 18 -9 22 Z" fill="#1e1510"/></g>
+      </g>
+    </svg>
+  </div>
+  <nav class="wrap tabs" role="tablist">
+    <button role="tab" id="tab-song" data-v="song">Canción</button>
+    <button role="tab" id="tab-concert" data-v="concert">Concierto</button>
+    <button role="tab" id="tab-solo" data-v="solo">Solistas</button>
+    <button role="tab" id="tab-ladder" data-v="ladder">De palabra a Beatle</button>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section id="view" class="panel" aria-live="polite"></section>
+  <details class="how">
+    <summary>Cómo se juega</summary>
+    <p><b>Canción y Concierto:</b> escribe y elige una opción de la lista. Cada columna se pinta: <span class="k ok">verde</span> si coincide, <span class="k part">amarillo</span> si coincide en parte (por ejemplo, una de las voces) o el año está a 1 de distancia, y <span class="k bad">rojo</span> si no. Las flechas indican si el año correcto es anterior ↓ o posterior ↑. Tras algunos intentos se desbloquean pistas.</p>
+    <p><b>Solistas:</b> canciones de John, Paul, George y Ringo después de la banda (incluye Wings, Plastic Ono Band y Traveling Wilburys). Elige un Beatle para jugar su canción del día, o "Los cuatro" para una canción de cualquiera de ellos. Cada opción tiene su propio diario.</p>
+    <p><b>De palabra a Beatle:</b> partes de una palabra en inglés de 4 letras y debes llegar al nombre de un Beatle o de una canción cambiando una sola letra a la vez. Cada paso tiene que ser una palabra real. El contador te dice a cuántos cambios estás, como mínimo.</p>
+    <p><b>Diario</b> es igual para todos los días y se guarda en este navegador; <b>Libre</b> te da partidas nuevas sin límite.</p>
+  </details>
+</main>
+<footer class="wrap foot">Juego hecho por fans, sin relación con The Beatles ni con Apple Corps.</footer>
+<div id="toast" class="toast" role="status"></div>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
