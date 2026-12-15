@@ -327,6 +327,86 @@ Never Without You|R|Solista|Ringo Rama|2003
 Liverpool 8|R|Solista|Liverpool 8|2008
 `;
 
+// Modo emoji: título exacto (como en SONG_DATA) → pista
+const EMOJI = {
+  "Yellow Submarine": "🟡⚓🌊🐠",
+  "Here Comes the Sun": "👉☀️😊",
+  "Let It Be": "🕯️👩‍🦳🌙🙏",
+  "Hey Jude": "👋🧔😢➡️😊",
+  "Help!": "🆘🙋‍♂️",
+  "Blackbird": "⚫🐦🌙",
+  "Octopus's Garden": "🐙🪸🌊",
+  "Strawberry Fields Forever": "🍓🌾♾️",
+  "Penny Lane": "🪙🛣️💈",
+  "Eight Days a Week": "8️⃣📅",
+  "A Hard Day's Night": "😩☀️➡️🌙",
+  "Ticket to Ride": "🎟️🚂👋",
+  "Lucy in the Sky with Diamonds": "👧☁️💎",
+  "Come Together": "🫵🤝👫",
+  "Something": "❔💞🎸",
+  "Revolution": "🔄✊",
+  "I Am the Walrus": "🙋‍♂️🦭🥚",
+  "Twist and Shout": "💃🌀📣",
+  "Can't Buy Me Love": "🚫💵❤️",
+  "All You Need Is Love": "🌍❤️📡",
+  "Yesterday": "⬅️📅😔",
+  "Back in the U.S.S.R.": "🔙✈️🪆",
+  "Drive My Car": "🚗🔑🙋‍♀️",
+  "Norwegian Wood (This Bird Has Flown)": "🇳🇴🪵🔥",
+  "Taxman": "💸👔🧾",
+  "Paperback Writer": "📖✍️",
+  "Rain": "🌧️☂️",
+  "Here, There and Everywhere": "📍➡️🌍",
+  "Get Back": "🔙🏃‍♂️🏠",
+  "Day Tripper": "☀️🧳🚶‍♀️",
+  "I Want to Hold Your Hand": "🙏🤝✋",
+  "She Loves You": "👩❤️🫵",
+  "Love Me Do": "❤️🙋‍♂️✅",
+  "Golden Slumbers": "🥇😴",
+  "Sun King": "☀️👑",
+  "Piggies": "🐷🐷🍴",
+  "Rocky Raccoon": "🪨🦝",
+  "Mother Nature's Son": "🌳👩‍🌾👦",
+  "Birthday": "🎂🎉",
+  "Ob-La-Di, Ob-La-Da": "🏪💍👶",
+  "Helter Skelter": "🎢⬇️",
+  "When I'm Sixty-Four": "6️⃣4️⃣👴",
+  "With a Little Help from My Friends": "🤏🆘👫",
+  "The Fool on the Hill": "🤡⛰️",
+  "Magical Mystery Tour": "✨❓🚌",
+  "Glass Onion": "🪟🧅",
+  "Dear Prudence": "✉️👩☀️",
+  "Across the Universe": "↔️🌌",
+  "The Long and Winding Road": "📏〰️🛣️",
+  "Two of Us": "2️⃣👬🚗",
+  "Nowhere Man": "🚫📍👨",
+  "Michelle": "👩🇫🇷💋",
+  "Eleanor Rigby": "👵⛪🍚",
+  "Good Day Sunshine": "👍📅☀️",
+  "Tomorrow Never Knows": "📅➡️🤷",
+  "While My Guitar Gently Weeps": "🎸😢",
+  "Savoy Truffle": "🍫🦷",
+  "I'm So Tired": "😴😩",
+  "Don't Let Me Down": "🙏⬇️❌",
+  "Lady Madonna": "👩‍🍼👶👶👶",
+  "Hello, Goodbye": "👋😊👋😢",
+  "Baby, You're a Rich Man": "👶💰👨",
+  "Being for the Benefit of Mr. Kite!": "🎪🐴🤹",
+  "Lovely Rita": "😍👮‍♀️🅿️",
+  "Free as a Bird": "🆓🕊️",
+  "Now and Then": "⏳🔁",
+  "And Your Bird Can Sing": "🐦🎤",
+  "Girl": "👧",
+  "Within You Without You": "🫵➕➖"
+};
+
+// Toques personales
+const ALBUM_NOTES = { "Sgt. Pepper's": "el álbum que te regalé" };
+const SONG_NOTES = {
+  "Here, There and Everywhere": "Esta es tu favorita.",
+  "Get Back": "La que inspiró a crear los JoJos."
+};
+
 // Conciertos y presentaciones: nombre|ciudad|país|continente|año|tipo de recinto|dato
 const CONCERT_DATA = `
 Fiesta de St Peter's Church|Liverpool|Reino Unido|Europa|1957|Aire libre|Ese día, con los Quarrymen, John conoció a Paul.

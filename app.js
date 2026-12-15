@@ -32,6 +32,7 @@ const sets = (a, b) => {
   return { cls: same ? 'ok' : a.some(x => b.includes(x)) ? 'part' : 'bad' };
 };
 const num = (g, t) => ({ cls: g === t ? 'ok' : Math.abs(g - t) <= 1 ? 'part' : 'bad', arrow: g === t ? '' : t > g ? ' ↑' : ' ↓' });
+const alb = a => ALBUM_NOTES[a] ? `${a}, ${ALBUM_NOTES[a]}` : a;
 const names = a => a.map(x => MEM[x]).join(', ');
 const EMO = { ok: '🟩', part: '🟨', bad: '🟥' };
 
@@ -41,9 +42,9 @@ const GAMES = {
     q: '¿Cuál es la canción de hoy?',
     all: SONGS,
     place: 'Escribe una canción…',
-    sub: s => `${s.album} · ${s.year}`,
+    sub: s => `${alb(s.album)} · ${s.year}`,
     cols: [
-      { h: 'Álbum', show: s => s.album, cmp: (g, t) => eq(g.album, t.album) },
+      { h: 'Álbum', show: s => alb(s.album), cmp: (g, t) => eq(g.album, t.album) },
       { h: 'Año', show: s => s.year, cmp: (g, t) => num(g.year, t.year) },
       { h: 'Voz principal', show: s => names(s.voc), cmp: (g, t) => sets(g.voc, t.voc) },
       { h: 'Compositor', show: s => names(s.wri), cmp: (g, t) => sets(g.wri, t.wri) }
@@ -54,7 +55,7 @@ const GAMES = {
     ],
     extra: t => {
       const q = encodeURIComponent(t.name + ' The Beatles');
-      return `<p>${esc(t.album)} · ${t.year} · voz: ${esc(names(t.voc))}</p>
+      return `<p>${esc(alb(t.album))} · ${t.year} · voz: ${esc(names(t.voc))}</p>
         <p>Escúchala: <a href="https://open.spotify.com/search/${q}" target="_blank" rel="noopener">Spotify</a> · <a href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">YouTube</a></p>`;
     }
   },
@@ -102,16 +103,67 @@ const GAMES = {
     }
   }
 };
+const EMOJI_POOL = SONGS.filter(s => EMOJI[s.name]);
+GAMES.emoji = {
+  title: 'Canción',
+  all: SONGS,
+  pool: () => EMOJI_POOL,
+  search: () => SONGS,
+  q: '¿Qué canción de los Beatles es esta?',
+  clue: t => EMOJI[t.name],
+  place: 'Escribe una canción…',
+  sub: GAMES.song.sub,
+  cols: [],
+  hints: [
+    { at: 3, label: 'Álbum', text: t => `Es de ${alb(t.album)} (${t.year}).` },
+    { at: 5, label: 'Primera letra', text: GAMES.song.hints[1].text }
+  ],
+  extra: GAMES.song.extra
+};
 const poolOf = G => G.pool ? G.pool() : G.all;
 const varOf = G => G.variant ? G.variant() : '';
 const colsOf = G => G.cols.filter(c => !c.mixOnly || varOf(G) === 'all');
 const qOf = G => typeof G.q === 'function' ? G.q() : G.q;
 
 /* ---------- juego de adivinar (canción / concierto) ---------- */
-const modes = { song: 'daily', concert: 'daily', solo: 'daily', ladder: 'daily' };
+const modes = { song: 'daily', concert: 'daily', solo: 'daily', emoji: 'daily', ladder: 'daily' };
 const free = {};
 const resetFree = key => { for (const k in free) if (k.startsWith(key)) free[k] = null; };
-const TAB_NAMES = { song: 'Canción', concert: 'Concierto', solo: 'Solistas' };
+const TAB_NAMES = { song: 'Canción', concert: 'Concierto', solo: 'Solistas', emoji: 'Emoji', ladder: 'De palabra a Beatle' };
+
+/* ---------- estadísticas ---------- */
+const STAT_KEY = 'bdle:v1:stats';
+const STAT_LABELS = { song: 'Canción', concert: 'Concierto', emoji: 'Emoji', 'solo-all': 'Solistas · los cuatro', 'solo-J': 'Solistas · John', 'solo-P': 'Solistas · Paul', 'solo-G': 'Solistas · George', 'solo-R': 'Solistas · Ringo', ladder: 'De palabra a Beatle' };
+const yesterday = () => { const d = new Date(); d.setDate(d.getDate() - 1); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; };
+function record(sk, won, score) {
+  const all = store.get(STAT_KEY) || {};
+  const s = all[sk] || { played: 0, wins: 0, streak: 0, best: 0, last: '', lastWin: '', dist: {} };
+  if (s.last === today()) return;
+  s.played++; s.last = today();
+  if (won) {
+    s.wins++;
+    s.streak = s.lastWin === yesterday() ? s.streak + 1 : 1;
+    s.best = Math.max(s.best, s.streak);
+    s.lastWin = today();
+    s.dist[score] = (s.dist[score] || 0) + 1;
+  } else s.streak = 0;
+  all[sk] = s; store.set(STAT_KEY, all);
+}
+function showStats(focus) {
+  const all = store.get(STAT_KEY) || {};
+  const keys = Object.keys(STAT_LABELS).filter(k => all[k]);
+  const card = k => {
+    const s = all[k], ent = Object.entries(s.dist).map(([n, c]) => [+n, c]).sort((a, b) => a[0] - b[0]);
+    const max = Math.max(1, ...ent.map(e => e[1]));
+    const avg = s.wins ? (ent.reduce((a, [n, c]) => a + n * c, 0) / s.wins).toFixed(1) : '–';
+    const unit = k === 'ladder' ? 'pasos extra' : 'intentos';
+    return `<section class="st${k === focus ? ' focus' : ''}"><h3>${esc(STAT_LABELS[k])}</h3>
+      <div class="nums"><div><b>${s.played}</b>jugados</div><div><b>${s.wins}</b>ganados</div><div><b>${s.lastWin === today() || s.lastWin === yesterday() ? s.streak : 0}</b>racha</div><div><b>${s.best}</b>mejor racha</div><div><b>${avg}</b>promedio</div></div>
+      ${ent.length ? `<p class="muted">Ganados según ${unit}</p>${ent.map(([n, c]) => `<div class="dist"><span>${n}</span><i style="width:${Math.max(8, c / max * 100)}%">${c}</i></div>`).join('')}` : ''}</section>`;
+  };
+  $('#statsBody').innerHTML = keys.length ? keys.map(card).join('') : '<p>Todavía no hay partidas diarias terminadas. ¡Juega el reto de hoy!</p>';
+  $('#stats').showModal();
+}
 
 function guessState(key) {
   const G = GAMES[key], pool = poolOf(G), v = varOf(G);
@@ -152,26 +204,33 @@ function renderGuess(key, fresh) {
     return `<button class="hint${open ? ' open' : ''}" data-hint="${i}" ${left > 0 && !open ? 'disabled' : ''}>
       <b>${esc(h.label)}:</b> ${open ? esc(h.text(ans)) : left > 0 ? `en ${left} intento${left > 1 ? 's' : ''}` : 'toca para ver'}</button>`;
   }).join('');
+  const note = SONG_NOTES[ans.name] && G.all !== CONCERTS && (won || st.hints.length) ? `<p class="note">${esc(SONG_NOTES[ans.name])}</p>` : '';
+  const sk = key + (G.variant ? '-' + G.variant() : '');
+  if (won && modes[key] === 'daily') record(sk, true, st.guesses.length);
   const winBox = won ? `<div class="win"><h2>¡${esc(ans.name)}!</h2>
-      <p>Lo lograste en ${st.guesses.length} intento${st.guesses.length > 1 ? 's' : ''}.</p>${G.extra(ans)}
+      <p>Lo lograste en ${st.guesses.length} intento${st.guesses.length > 1 ? 's' : ''}.</p>${note}${G.extra(ans)}
       <div class="acts"><button class="btn main" id="share">Copiar resultado</button>
       <button class="btn" id="again">Jugar otra (libre)</button></div></div>` : '';
   $('#view').innerHTML = `
-    <div class="bar">${segHTML(key)}<span class="muted">Intentos: ${st.guesses.length}</span></div>
+    <div class="bar">${segHTML(key)}<span class="muted">Intentos: ${st.guesses.length} <button class="btn small" data-stats="${sk}">Estadísticas</button></span></div>
     ${G.variant ? `<div class="seg pick" role="group" aria-label="Artista">${[['all', 'Los cuatro'], ['J', 'John'], ['P', 'Paul'], ['G', 'George'], ['R', 'Ringo']].map(([k, l]) =>
       `<button data-artist="${k}" aria-pressed="${G.variant() === k}">${l}</button>`).join('')}</div>` : ''}
     <p class="q">${esc(qOf(G))}</p>
+    ${G.clue ? `<div class="clue" aria-label="Pista en emojis">${esc(G.clue(ans))}</div>` : ''}
     ${won ? winBox : `<div class="search">
       <input id="gin" type="text" autocomplete="off" placeholder="${G.place}" aria-label="${G.place}" role="combobox" aria-expanded="false" aria-controls="sug">
       <ul id="sug" class="sug" role="listbox"></ul></div>`}
     <div class="hints">${hints}</div>
-    ${st.guesses.length ? `<div class="board"><div class="grid">
+    ${won ? '' : note}
+    ${!n ? (st.guesses.length ? `<div class="chips">${st.guesses.slice().reverse().map(id => `<span class="chip ${id === st.ans ? 'ok' : 'bad'}">${esc(G.all[id].name)}</span>`).join('')}</div>` : '')
+    : st.guesses.length ? `<div class="board"><div class="grid">
       <div class="row" style="--n:${n}"><div class="th">${G.title}</div>${cols.map(c => `<div class="th">${c.h}</div>`).join('')}</div>
       ${rows}</div></div>` : ''}`;
 
   if (won) {
     $('#share').onclick = () => {
-      const grid = st.guesses.map(id => cols.map(c => EMO[c.cmp(G.all[id], ans).cls]).join('')).join('\n');
+      const grid = n ? st.guesses.map(id => cols.map(c => EMO[c.cmp(G.all[id], ans).cls]).join('')).join('\n')
+        : G.clue(ans) + '\n' + st.guesses.map(id => id === st.ans ? '🟩' : '🟥').join('');
       const label = TAB_NAMES[key] + (G.variant && G.variant() !== 'all' ? ' · ' + FULL[G.variant()] : '');
       copy(`Beatlesdle · ${label} ${modes[key] === 'daily' ? '#' + dayNum() : '(libre)'}\n${st.guesses.length} intento(s)\n${grid}`);
     };
@@ -201,7 +260,7 @@ function bindSearch(key, st) {
   inp.oninput = () => {
     const q = norm(inp.value);
     sel = 0;
-    list = !q ? [] : poolOf(G).filter(it => !st.guesses.includes(it.id) && (norm(it.name).includes(q) || (it.city && norm(it.city).includes(q))))
+    list = !q ? [] : (G.search ? G.search() : poolOf(G)).filter(it => !st.guesses.includes(it.id) && (norm(it.name).includes(q) || (it.city && norm(it.city).includes(q))))
       .sort((a, b) => norm(a.name).indexOf(q) - norm(b.name).indexOf(q) || a.name.localeCompare(b.name)).slice(0, 8);
     draw();
   };
@@ -253,10 +312,11 @@ function renderLadder(msg = '') {
   const par = d.get(st.chain[0]);
   const shown = st.gave && !done ? bestPath(last, t).slice(1) : [];
   const steps = st.chain.length - 1;
+  if (modes.ladder === 'daily' && (done || st.gave)) record('ladder', done, steps - par);
   const chain = st.chain.map((w, i) => `<div class="word${done && i === st.chain.length - 1 ? ' done' : ''}">${tiles(w, st.chain[i - 1])}${i === 0 ? '<small>inicio</small>' : ''}</div>`).join('');
   const sol = shown.map((w, i) => `<div class="word" style="opacity:.55">${tiles(w, i ? shown[i - 1] : last)}</div>`).join('');
   $('#view').innerHTML = `
-    <div class="bar">${segHTML('ladder')}<span class="muted">Pasos: ${steps} · mínimo posible: ${par}</span></div>
+    <div class="bar">${segHTML('ladder')}<span class="muted">Pasos: ${steps} · mínimo posible: ${par} <button class="btn small" data-stats="ladder">Estadísticas</button></span></div>
     <div class="lad">
       <div class="goal"><span>Lleva <b>${esc(st.chain[0].toUpperCase())}</b> hasta <b>${esc(t.toUpperCase())}</b></span><span class="muted">${esc(TARGETS[t])}</span></div>
       <div class="chain">${chain}${sol}
@@ -305,6 +365,8 @@ function show(v, keepHash) {
 }
 document.querySelector('.tabs').onclick = e => { const b = e.target.closest('button'); if (b) show(b.dataset.v); };
 $('#view').addEventListener('click', e => {
+  const st = e.target.closest('[data-stats]');
+  if (st) return showStats(st.dataset.stats);
   const a = e.target.closest('[data-artist]');
   if (a) { soloArtist = a.dataset.artist; return show(view); }
   const b = e.target.closest('[data-mode]'); if (!b) return;

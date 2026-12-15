@@ -80,3 +80,21 @@ button,input{font:inherit}
 .lad form input{text-transform:uppercase;letter-spacing:4px;font-weight:700;max-width:180px}
 .err{color:var(--acc);font-weight:600;min-height:26px;margin:6px 0}
 .row2{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.btn.small{min-height:36px;padding:4px 10px;font-size:14px;margin-inline-start:8px}
+.clue{font-size:clamp(40px,10vw,64px);line-height:1.2;letter-spacing:6px;margin:4px 0 16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.chip{border-radius:8px;padding:8px 12px;font-weight:600;font-size:15px}
+.note{font-weight:700;color:var(--acc);font-size:17px;margin:8px 0}
+.win .note{color:inherit;font-size:18px}
+dialog{border:0;border-radius:16px;padding:20px;background:var(--panel);color:var(--ink);width:min(560px,calc(100vw - 24px));max-height:85vh}
+dialog::backdrop{background:rgb(0 0 0 / .55)}
+.dlg-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.dlg-head h2{font:400 26px "Bowlby One",sans-serif;margin:0}
+.st{border-top:2px solid var(--line);padding:12px 0}
+.st h3{margin:0 0 8px;font-size:17px}
+.st.focus h3{color:var(--acc)}
+.nums{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;text-align:center;font-size:13px;color:var(--muted)}
+.nums b{display:block;font-size:24px;color:var(--ink)}
+.dist{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:14px}
+.dist span{width:20px;text-align:end}
+.dist i{font-style:normal;background:var(--acc);color:#fff;border-radius:5px;padding:2px 8px;text-align:end;font-weight:700}
