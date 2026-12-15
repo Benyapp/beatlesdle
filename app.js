@@ -33,6 +33,8 @@ const sets = (a, b) => {
 };
 const num = (g, t) => ({ cls: g === t ? 'ok' : Math.abs(g - t) <= 1 ? 'part' : 'bad', arrow: g === t ? '' : t > g ? ' ↑' : ' ↓' });
 const alb = a => ALBUM_NOTES[a] ? `${a}, ${ALBUM_NOTES[a]}` : a;
+const mask = n => n.replace(/[A-Za-z0-9]+/g, w => w[0] + '•'.repeat(w.length - 1));
+const INITIALS = { label: 'Iniciales', text: t => `El título se ve así: ${mask(t.name)}` };
 const names = a => a.map(x => MEM[x]).join(', ');
 const EMO = { ok: '🟩', part: '🟨', bad: '🟥' };
 
@@ -50,8 +52,9 @@ const GAMES = {
       { h: 'Compositor', show: s => names(s.wri), cmp: (g, t) => sets(g.wri, t.wri) }
     ],
     hints: [
-      { at: 4, label: 'Cantidad de palabras', text: t => `El título tiene ${t.name.split(/\s+/).length} palabra(s).` },
-      { at: 7, label: 'Primera letra', text: t => `Empieza con "${t.name.replace(/^(The|A)\s/, '')[0]}" (sin contar "The" o "A").` }
+      { at: 3, label: 'Cantidad de palabras', text: t => `El título tiene ${t.name.split(/\s+/).length} palabra(s).` },
+      { at: 5, label: 'Primera letra', text: t => `Empieza con "${t.name.replace(/^(The|A)\s/, '')[0]}" (sin contar "The" o "A").` },
+      { at: 8, ...INITIALS }
     ],
     extra: t => {
       const q = encodeURIComponent(t.name + ' The Beatles');
@@ -93,8 +96,9 @@ const GAMES = {
       { h: 'Año', show: s => s.year, cmp: (g, t) => num(g.year, t.year) }
     ],
     hints: [
-      { at: 4, label: 'Cantidad de palabras', text: t => `El título tiene ${t.name.split(/\s+/).length} palabra(s).` },
-      { at: 7, label: 'Primera letra', text: t => `Empieza con "${t.name.replace(/^(The|A)\s/, '').replace(/^[^A-Za-z0-9]+/, '')[0]}".` }
+      { at: 3, label: 'Cantidad de palabras', text: t => `El título tiene ${t.name.split(/\s+/).length} palabra(s).` },
+      { at: 5, label: 'Primera letra', text: t => `Empieza con "${t.name.replace(/^(The|A)\s/, '').replace(/^[^A-Za-z0-9]+/, '')[0]}".` },
+      { at: 8, ...INITIALS }
     ],
     extra: t => {
       const q = encodeURIComponent(t.name + ' ' + FULL[t.artist]);
@@ -116,7 +120,8 @@ GAMES.emoji = {
   cols: [],
   hints: [
     { at: 3, label: 'Álbum', text: t => `Es de ${alb(t.album)} (${t.year}).` },
-    { at: 5, label: 'Primera letra', text: GAMES.song.hints[1].text }
+    { at: 5, label: 'Primera letra', text: GAMES.song.hints[1].text },
+    { at: 7, ...INITIALS }
   ],
   extra: GAMES.song.extra
 };
@@ -255,6 +260,13 @@ function bindSearch(key, st) {
   const pick = id => {
     st.guesses.push(id); st.save && st.save();
     renderGuess(key, true);
+    const g = G.all[id];
+    if (id === st.ans && G.all !== CONCERTS && SONG_NOTES[g.name]) {
+      $('#spT').textContent = g.name;
+      $('#spM').textContent = SONG_NOTES[g.name];
+      $('#special').showModal();
+      return;
+    }
     const ni = $('#gin'); if (ni) ni.focus();
   };
   inp.oninput = () => {
