@@ -202,7 +202,7 @@ function renderGuess(key, fresh) {
   const rows = st.guesses.slice().reverse().map((id, i) => {
     const g = G.all[id];
     return `<div class="row${i === 0 && fresh ? ' new' : ''}" style="--n:${n}">
-      <div class="cell name ${id === st.ans ? 'ok' : ''}">${esc(g.name)}</div>
+      <div class="cell name ${id === st.ans ? 'ok' : 'bad'}">${esc(g.name)}</div>
       ${cols.map(c => { const r = c.cmp(g, ans); return `<div class="cell ${r.cls}">${esc(c.show(g))}${r.arrow || ''}</div>`; }).join('')}
     </div>`;
   }).join('');
@@ -237,7 +237,7 @@ function renderGuess(key, fresh) {
 
   if (won) {
     $('#share').onclick = () => {
-      const grid = n ? st.guesses.map(id => cols.map(c => EMO[c.cmp(G.all[id], ans).cls]).join('')).join('\n')
+      const grid = n ? st.guesses.map(id => (id === st.ans ? '🟩' : '🟥') + cols.map(c => EMO[c.cmp(G.all[id], ans).cls]).join('')).join('\n')
         : st.guesses.map(id => id === st.ans ? '🟩' : '🟥').join('');
       const label = TAB_NAMES[key] + (G.variant && G.variant() !== 'all' ? ' · ' + FULL[G.variant()] : '');
       copy(`Beatlesdle · ${label} ${modes[key] === 'daily' ? '#' + dayNum() : '(libre)'}\n${st.guesses.length} intento(s)\n${grid}`);
