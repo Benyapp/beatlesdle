@@ -107,6 +107,8 @@ const GAMES = {
     }
   }
 };
+const SEG = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter() : null;
+const emojiParts = s => SEG ? [...SEG.segment(s)].map(x => x.segment) : Array.from(s);
 const EMOJI_POOL = SONGS.filter(s => EMOJI[s.name]);
 GAMES.emoji = {
   title: 'Canción',
@@ -119,9 +121,9 @@ GAMES.emoji = {
   sub: GAMES.song.sub,
   cols: [],
   hints: [
-    { at: 3, label: 'Álbum', text: t => `Es de ${alb(t.album)} (${t.year}).` },
-    { at: 5, label: 'Primera letra', text: GAMES.song.hints[1].text },
-    { at: 7, ...INITIALS }
+    { at: 4, label: 'Álbum', text: t => `Es de ${alb(t.album)} (${t.year}).` },
+    { at: 6, label: 'Primera letra', text: GAMES.song.hints[1].text },
+    { at: 8, ...INITIALS }
   ],
   extra: GAMES.song.extra
 };
@@ -221,7 +223,8 @@ function renderGuess(key, fresh) {
     ${G.variant ? `<div class="seg pick" role="group" aria-label="Artista">${[['all', 'Los cuatro'], ['J', 'John'], ['P', 'Paul'], ['G', 'George'], ['R', 'Ringo']].map(([k, l]) =>
       `<button data-artist="${k}" aria-pressed="${G.variant() === k}">${l}</button>`).join('')}</div>` : ''}
     <p class="q">${esc(qOf(G))}</p>
-    ${G.clue ? `<div class="clue" aria-label="Pista en emojis">${esc(G.clue(ans))}</div>` : ''}
+    ${G.clue ? `<div class="clue" aria-label="Pista en emojis">${emojiParts(G.clue(ans)).map((e, i) => i < (won ? 4 : Math.min(4, st.guesses.length + 1)) ? `<span>${esc(e)}</span>` : '<span class="hid">?</span>').join('')}</div>
+    ${won ? '' : `<p class="muted">Cada intento fallido revela un emoji más.</p>`}` : ''}
     ${won ? winBox : `<div class="search">
       <input id="gin" type="text" autocomplete="off" placeholder="${G.place}" aria-label="${G.place}" role="combobox" aria-expanded="false" aria-controls="sug">
       <ul id="sug" class="sug" role="listbox"></ul></div>`}
@@ -235,7 +238,7 @@ function renderGuess(key, fresh) {
   if (won) {
     $('#share').onclick = () => {
       const grid = n ? st.guesses.map(id => cols.map(c => EMO[c.cmp(G.all[id], ans).cls]).join('')).join('\n')
-        : G.clue(ans) + '\n' + st.guesses.map(id => id === st.ans ? '🟩' : '🟥').join('');
+        : st.guesses.map(id => id === st.ans ? '🟩' : '🟥').join('');
       const label = TAB_NAMES[key] + (G.variant && G.variant() !== 'all' ? ' · ' + FULL[G.variant()] : '');
       copy(`Beatlesdle · ${label} ${modes[key] === 'daily' ? '#' + dayNum() : '(libre)'}\n${st.guesses.length} intento(s)\n${grid}`);
     };

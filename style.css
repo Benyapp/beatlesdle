@@ -105,3 +105,7 @@ dialog::backdrop{background:rgb(0 0 0 / .55)}
 .special .btn.main{background:#fff;color:var(--acc);border-color:#fff}
 @media(prefers-reduced-motion:no-preference){.special[open]{animation:sp .5s cubic-bezier(.2,1.4,.4,1)}}
 @keyframes sp{from{transform:scale(.6);opacity:0}}
+.clue{display:flex;gap:10px;letter-spacing:0;margin-bottom:6px}
+.clue span{width:1.35em;height:1.35em;display:grid;place-items:center;border-radius:14px;background:var(--tile)}
+.clue .hid{color:var(--muted);font:400 .6em "Bowlby One",sans-serif;border:3px dashed var(--line);background:transparent}
+@media(prefers-reduced-motion:no-preference){.clue span:not(.hid):last-of-type{animation:pop .4s}}
